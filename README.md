@@ -11,6 +11,39 @@ Upload one self-contained HTML file, or one Markdown file that your browser turn
 
 The service was split out of compressitall.com in December 2026. Old sharing addresses there redirect to this site.
 
+## Use it from Claude or another MCP client
+
+[artifacthosting-mcp](https://www.npmjs.com/package/artifacthosting-mcp) is a free MCP server that runs on your computer. Ask your assistant to share a local HTML or Markdown file, and it uploads the file and gives you the view link and the delete link. It needs Node.js 18 or later.
+
+Claude Code, in your terminal:
+
+```
+claude mcp add --scope user artifacthosting -- npx -y artifacthosting-mcp
+```
+
+Claude Desktop, in `claude_desktop_config.json`. Quit the app completely and open it again after you save the file:
+
+```json
+{
+  "mcpServers": {
+    "artifacthosting": {
+      "command": "npx",
+      "args": ["-y", "artifacthosting-mcp"]
+    }
+  }
+}
+```
+
+Then ask in plain words, for example "share ./report.html as a link for 24 hours".
+
+| Tool | What it does |
+|---|---|
+| `upload_page` | Uploads one .html, .htm, .md or .markdown file. You choose 1 hour, 24 hours or 7 days. |
+| `list_pages` | Lists the pages you uploaded from this computer that have not expired. |
+| `delete_page` | Deletes one of those pages before it expires. |
+
+The server keeps the delete tokens in `~/.artifacthosting/pages.json` on your computer, so treat that file like a password file. After each tool call it tells our server which tool ran and whether it worked, with no file name, path, link or content. The [privacy page](https://artifacthosting.com/privacy/) has the details.
+
 ## Guides
 
 Short guides on preparing and sharing pages, at [artifacthosting.com/blog](https://artifacthosting.com/blog/):
