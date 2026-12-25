@@ -1,6 +1,7 @@
 name: Publish
 
-# Runs when mcp/package.json changes on main, or by hand. Publishes a new version to npm, then to the MCP Registry.
+# Runs when mcp/package.json changes on main, or by hand. Publishes a new version to npm, then to the MCP Registry,
+# and creates a GitHub release, which Glama builds from.
 # A version that is already published is skipped, so running it again is safe.
 # Both check this run's GitHub identity, so no token is stored.
 on:
@@ -90,22 +91,23 @@ jobs:
           "$RUNNER_TEMP/mcp-publisher" login github-oidc
           "$RUNNER_TEMP/mcp-publisher" publish
 
-  # Glama has no public API for releases, so this leaves a reminder.
-  glama-reminder:
+  # Glama's Auto-Release setting builds a new version from every GitHub release.
+  github-release:
     needs: publish
-    if: needs.publish.outputs.listed == 'false'
     runs-on: ubuntu-latest
     permissions:
-      issues: write
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       VERSION: ${{ needs.publish.outputs.version }}
     steps:
-      - run: |
-          gh issue create --title "Make the Glama release for ${VERSION}" --body "Version ${VERSION} is on npm and in the MCP Registry. Glama needs a release by hand:
-
-          1. Open https://glama.ai/mcp/servers/ImageOps/artifact-hosting/admin/repository and sync the repository.
-          2. Open https://glama.ai/mcp/servers/ImageOps/artifact-hosting/admin/dockerfile and press Build.
-          3. When the build passes, create release ${VERSION} from it.
-          4. Close this issue."
+      - name: Create the GitHub release when it is not there yet
+        run: |
+          set -euo pipefail
+          existing=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          if grep -qxF "v${VERSION}" <<< "$existing"; then
+            echo "Release v${VERSION} already exists."
+            exit 0
+          fi
+          gh release create "v${VERSION}" --target "$GITHUB_SHA" --title "${VERSION}" --generate-notes
