@@ -53,6 +53,12 @@ The server keeps the delete tokens in `~/.artifacthosting/pages.json` on your co
 
 More about it: [the MCP page](https://artifacthosting.com/mcp/), [sharing a file from Claude Code](https://artifacthosting.com/blog/share-file-from-claude-code/) and [sharing a file from Claude Desktop](https://artifacthosting.com/blog/share-file-from-claude-desktop/).
 
+### Listing on Glama
+
+[![artifacthosting-mcp MCP server](https://glama.ai/mcp/servers/ImageOps/artifact-hosting/badges/score.svg)](https://glama.ai/mcp/servers/ImageOps/artifact-hosting)
+
+The [Glama listing](https://glama.ai/mcp/servers/ImageOps/artifact-hosting) shows the server's tools and its quality score, so you can look at it before you install.
+
 ## Guides
 
 Short guides on preparing and sharing pages, at [artifacthosting.com/blog](https://artifacthosting.com/blog/):
