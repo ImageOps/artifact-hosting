@@ -21,6 +21,13 @@ Claude Code, in your terminal:
 claude mcp add --scope user artifacthosting -- npx -y artifacthosting-mcp
 ```
 
+Or install the Claude Code plugin, which adds the same server and three slash commands, `/artifacthosting:upload`, `/artifacthosting:list` and `/artifacthosting:delete`. Use one of the two, not both:
+
+```
+/plugin marketplace add ImageOps/artifact-hosting
+/plugin install artifacthosting@artifacthosting
+```
+
 Claude Desktop, in `claude_desktop_config.json`. Quit the app completely and open it again after you save the file:
 
 ```json
@@ -43,6 +50,8 @@ Then ask in plain words, for example "share ./report.html as a link for 24 hours
 | `delete_page` | Deletes one of those pages before it expires. |
 
 The server keeps the delete tokens in `~/.artifacthosting/pages.json` on your computer, so treat that file like a password file. After each tool call it tells our server which tool ran and whether it worked, with no file name, path, link or content. The [privacy page](https://artifacthosting.com/privacy/) has the details.
+
+More about it: [the MCP page](https://artifacthosting.com/mcp/), [sharing a file from Claude Code](https://artifacthosting.com/blog/share-file-from-claude-code/) and [sharing a file from Claude Desktop](https://artifacthosting.com/blog/share-file-from-claude-desktop/).
 
 ## Guides
 
@@ -72,4 +81,15 @@ Short guides on preparing and sharing pages, at [artifacthosting.com/blog](https
 
 ## About this repository
 
-This repository only holds this description. The source code of the site and its services is private.
+- [`mcp/`](mcp/) is the source of the `artifacthosting-mcp` server.
+- [`claude-plugin/`](claude-plugin/) is the Claude Code plugin, and [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) lists it.
+
+Both are under the [MIT license](LICENSE). The source code of the website and its services is private.
+
+To run the tests, use Node.js 22 or later:
+
+```
+cd mcp
+npm ci
+npm test
+```

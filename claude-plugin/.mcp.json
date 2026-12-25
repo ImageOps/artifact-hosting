@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "artifacthosting": {
+      "command": "npx",
+      "args": ["-y", "artifacthosting-mcp"]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "artifacthosting",
+  "description": "Upload a local HTML or Markdown file to artifacthosting.com and get a link that expires after 1 hour, 24 hours or 7 days. Delete a page or list your pages from the same session.",
+  "version": "1.0.0",
+  "author": {
+    "name": "ArtifactHosting",
+    "url": "https://artifacthosting.com"
+  },
+  "homepage": "https://artifacthosting.com/mcp/",
+  "repository": "https://github.com/ImageOps/artifact-hosting",
+  "license": "MIT",
+  "keywords": ["html", "markdown", "hosting", "share", "mcp"],
+  "mcpServers": "./.mcp.json"
+}

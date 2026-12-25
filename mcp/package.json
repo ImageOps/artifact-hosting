@@ -1,0 +1,57 @@
+{
+  "name": "artifacthosting-mcp",
+  "version": "1.0.2",
+  "mcpName": "io.github.ImageOps/artifacthosting-mcp",
+  "description": "Local MCP server to share an HTML or Markdown file as a link on artifacthosting.com and delete it later",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "claude",
+    "claude-code",
+    "claude-desktop",
+    "html",
+    "markdown",
+    "hosting",
+    "share",
+    "link"
+  ],
+  "homepage": "https://artifacthosting.com/mcp/",
+  "bugs": {
+    "url": "https://github.com/ImageOps/artifact-hosting/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ImageOps/artifact-hosting.git",
+    "directory": "mcp"
+  },
+  "type": "module",
+  "bin": {
+    "artifacthosting-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "sync": "node scripts/sync-shared.mjs",
+    "build": "npm run sync && tsc -p .",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "typecheck": "npm run sync && tsc --noEmit -p .",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "markdown-it": "14.3.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "14.1.2",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  }
+}
