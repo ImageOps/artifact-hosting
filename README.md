@@ -1,5 +1,7 @@
 # ArtifactHosting
 
+[![ArtifactHosting MCP on mcprush](https://mcprush.com/badge/artifacthosting-mcp/score.svg)](https://mcprush.com/to/artifacthosting-mcp?ref=badge)
+
 Host one HTML or Markdown file at [artifacthosting.com](https://artifacthosting.com) and get a link that expires. No account needed.
 
 ## What it does
