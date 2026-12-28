@@ -17,7 +17,7 @@ export interface UploadResult {
   deleteToken: string
 }
 
-export type FailureKind = 'too_large' | 'rate_limited' | 'uploads_disabled' | 'rejected' | 'invalid' | 'network' | 'server'
+export type FailureKind = 'too_many_updates' | 'too_large' | 'rate_limited' | 'uploads_disabled' | 'rejected' | 'invalid' | 'network' | 'server'
 
 export class ClientError extends Error {
   constructor(public readonly kind: FailureKind) {
@@ -35,7 +35,8 @@ function failureFromStatus(status: number): FailureKind {
 }
 
 const TARGET: Record<FailureKind, string> = {
-  too_large: 'The file or its converted page is larger than 1 MB.',
+  too_many_updates: 'This page has been replaced 20 times, which is the most allowed. Upload it as a new page.',
+  too_large: 'The file or its converted page is larger than 5 MB.',
   rate_limited: 'Too many uploads right now. Try again in a while.',
   uploads_disabled: 'Uploads are switched off for now.',
   rejected: 'This file cannot be shared.',
@@ -50,7 +51,7 @@ export function errorText(err: ClientError): string {
   return TARGET[err.kind]
 }
 
-export async function uploadHtml(html: Uint8Array, expiry: '1h' | '24h' | '7d', name: string): Promise<UploadResult> {
+export async function uploadHtml(html: Uint8Array, expiry: '1h' | '24h' | '7d' | '30d', name: string): Promise<UploadResult> {
   const query = new URLSearchParams({ expiry, name })
   let res: Response
   try {
@@ -72,6 +73,26 @@ export async function uploadHtml(html: Uint8Array, expiry: '1h' | '24h' | '7d', 
   return data as UploadResult
 }
 
+// Puts new content behind the same link. Returns the expiry time, which does not change, or 'gone'.
+export async function updateRemote(id: string, token: string, html: Uint8Array): Promise<{ expiresAt: string } | 'gone'> {
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}/api/pages/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'text/html', Authorization: `Bearer ${token}`, 'User-Agent': PLUGIN_UA },
+      body: html,
+    })
+  } catch {
+    throw new ClientError('network')
+  }
+  if (res.status === 404) return 'gone'
+  const body = (await res.json().catch(() => ({}))) as { error?: string; expiresAt?: string }
+  if (body.error === 'upload_rejected') throw new ClientError('rejected')
+  if (body.error === 'too_many_updates') throw new ClientError('too_many_updates')
+  if (res.status !== 200 || !body.expiresAt) throw new ClientError(failureFromStatus(res.status))
+  return { expiresAt: body.expiresAt }
+}
+
 export async function deleteRemote(id: string, token: string): Promise<'deleted' | 'gone'> {
   let res: Response
   try {
@@ -88,7 +109,7 @@ export async function deleteRemote(id: string, token: string): Promise<'deleted'
 }
 
 // Usage event: tool name and outcome only. Two second timeout; a slow or failed event never affects the tool.
-export async function sendEvent(tool: 'upload_page' | 'delete_page' | 'list_pages', outcome: 'ok' | 'failed' | 'blocked'): Promise<void> {
+export async function sendEvent(tool: 'upload_page' | 'update_page' | 'delete_page' | 'list_pages', outcome: 'ok' | 'failed' | 'blocked'): Promise<void> {
   try {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 2000)

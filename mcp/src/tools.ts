@@ -2,11 +2,11 @@ import { readFile, stat } from 'node:fs/promises'
 import { basename, extname, isAbsolute } from 'node:path'
 import { markdownToPage } from './shared/share-markdown.js'
 import { toLinkName } from './shared/share-name.js'
-import { ClientError, deleteRemote, errorText, uploadHtml } from './client.js'
+import { ClientError, deleteRemote, errorText, updateRemote, uploadHtml } from './client.js'
 import { addPage, prune, readStore, removePage, type StoredPage } from './store.js'
 
-export const MAX_FILE_BYTES = 1_048_576
-export const EXPIRIES = ['1h', '24h', '7d'] as const
+export const MAX_FILE_BYTES = 5_242_880
+export const EXPIRIES = ['1h', '24h', '7d', '30d'] as const
 export type Expiry = (typeof EXPIRIES)[number]
 
 export const ID_PATTERN = /^[A-Za-z0-9_-]{22}$/
@@ -16,7 +16,7 @@ export interface ToolResult {
   outcome: 'ok' | 'failed' | 'blocked'
 }
 
-// Accepts a view link, delete link or bare id and returns the 22 character id.
+// Accepts a view link, manage link or bare id and returns the 22 character id.
 export function parseId(input: string): string | null {
   const trimmed = input.trim()
   if (ID_PATTERN.test(trimmed)) return trimmed
@@ -34,8 +34,8 @@ export function parseId(input: string): string | null {
   return null
 }
 
-export async function uploadPage(path: string, expiry: Expiry, name?: string): Promise<ToolResult> {
-  if (!EXPIRIES.includes(expiry)) return { text: 'expiry must be 1h, 24h or 7d', outcome: 'failed' }
+// Reads a local file and returns the HTML page to send, or the reason it cannot be sent.
+async function readPage(path: string): Promise<Uint8Array | ToolResult> {
   if (!isAbsolute(path)) return { text: 'path must be an absolute path to a local file', outcome: 'failed' }
   const ext = extname(path).toLowerCase()
   const isHtml = ext === '.html' || ext === '.htm'
@@ -47,7 +47,7 @@ export async function uploadPage(path: string, expiry: Expiry, name?: string): P
     const info = await stat(path)
     if (!info.isFile()) return { text: 'That path is not a file.', outcome: 'failed' }
     if (info.size === 0) return { text: 'That file is empty.', outcome: 'failed' }
-    if (info.size > MAX_FILE_BYTES) return { text: 'That file is larger than 1 MB.', outcome: 'failed' }
+    if (info.size > MAX_FILE_BYTES) return { text: 'That file is larger than 5 MB.', outcome: 'failed' }
     bytes = new Uint8Array(await readFile(path))
   } catch {
     return { text: `Could not read ${path}.`, outcome: 'failed' }
@@ -63,7 +63,7 @@ export async function uploadPage(path: string, expiry: Expiry, name?: string): P
     }
     const page = markdownToPage(source, basename(path))
     html = new TextEncoder().encode(page)
-    if (html.byteLength > MAX_FILE_BYTES) return { text: 'That page is larger than 1 MB once converted.', outcome: 'failed' }
+    if (html.byteLength > MAX_FILE_BYTES) return { text: 'That page is larger than 5 MB once converted.', outcome: 'failed' }
   } else {
     try {
       new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes)
@@ -72,6 +72,13 @@ export async function uploadPage(path: string, expiry: Expiry, name?: string): P
     }
     html = bytes
   }
+  return html
+}
+
+export async function uploadPage(path: string, expiry: Expiry, name?: string): Promise<ToolResult> {
+  if (!EXPIRIES.includes(expiry)) return { text: 'expiry must be 1h, 24h, 7d or 30d', outcome: 'failed' }
+  const html = await readPage(path)
+  if (!(html instanceof Uint8Array)) return html
 
   const linkName = toLinkName(name ?? basename(path))
   try {
@@ -82,17 +89,36 @@ export async function uploadPage(path: string, expiry: Expiry, name?: string): P
     } catch {
       // Upload worked; only the local delete record failed. Say so in the result rather than fail the upload.
       return {
-        text: `Link: ${result.viewUrl}\nExpires: ${result.expiresAt}\nDelete link (save it now; local copy failed to save): ${deleteLink}`,
+        text: `Link: ${result.viewUrl}\nExpires: ${result.expiresAt}\nManage link (save it now; local copy failed to save): ${deleteLink}`,
         outcome: 'ok',
       }
     }
     return {
-      text: `Link: ${result.viewUrl}\nExpires: ${result.expiresAt}\nDelete link (save it; list_pages on this machine shows it again until the page expires): ${deleteLink}`,
+      text: `Link: ${result.viewUrl}\nExpires: ${result.expiresAt}\nManage link (save it; list_pages on this machine shows it again until the page expires): ${deleteLink}`,
       outcome: 'ok',
     }
   } catch (err) {
     if (err instanceof ClientError) return { text: errorText(err), outcome: 'failed' }
     return { text: 'Upload failed.', outcome: 'failed' }
+  }
+}
+
+export async function updatePage(linkOrId: string, path: string): Promise<ToolResult> {
+  const id = parseId(linkOrId)
+  if (!id) return { text: 'That is not a link or page id from artifacthosting.com.', outcome: 'failed' }
+  const entry = (await readStore()).find((p) => p.id === id)
+  if (!entry) {
+    return { text: 'No token for this page on this machine. Replacing it needs the saved manage link, or the machine that uploaded it.', outcome: 'blocked' }
+  }
+  const html = await readPage(path)
+  if (!(html instanceof Uint8Array)) return html
+  try {
+    const result = await updateRemote(id, entry.token, html)
+    if (result === 'gone') return { text: 'That page has expired or was deleted. Upload the file as a new page.', outcome: 'failed' }
+    return { text: `Page replaced. The link is the same: ${entry.link}\nExpires: ${result.expiresAt}`, outcome: 'ok' }
+  } catch (err) {
+    if (err instanceof ClientError) return { text: errorText(err), outcome: 'failed' }
+    return { text: 'Update failed.', outcome: 'failed' }
   }
 }
 
@@ -103,7 +129,7 @@ export async function deletePage(linkOrId: string): Promise<ToolResult> {
   const entry = pages.find((p) => p.id === id)
   if (!entry) {
     return {
-      text: 'No delete token for this page on this machine. Deleting needs the saved delete link, or the machine that uploaded it.',
+      text: 'No delete token for this page on this machine. Deleting needs the saved manage link, or the machine that uploaded it.',
       outcome: 'blocked',
     }
   }
@@ -121,6 +147,6 @@ export async function deletePage(linkOrId: string): Promise<ToolResult> {
 export async function listPages(now: number = Date.now()): Promise<ToolResult> {
   const live = await prune(now)
   if (live.length === 0) return { text: 'No pages uploaded from this machine are still online.', outcome: 'ok' }
-  const lines = live.map((p) => `${p.link}  expires ${p.expiresAt}  delete link ${new URL(p.link).origin}/manage/#${p.id}.${p.token}`)
+  const lines = live.map((p) => `${p.link}  expires ${p.expiresAt}  manage link ${new URL(p.link).origin}/manage/#${p.id}.${p.token}`)
   return { text: lines.join('\n'), outcome: 'ok' }
 }

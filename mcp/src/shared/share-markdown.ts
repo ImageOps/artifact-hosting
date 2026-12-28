@@ -1,8 +1,8 @@
 import MarkdownIt from 'markdown-it'
 
-// The same 1 MB the service enforces (MAX_FILE_BYTES in share.ts). It is repeated here so this file has no imports from the site
+// The same 5 MB the service enforces (MAX_FILE_BYTES in share.ts). It is repeated here so this file has no imports from the site
 // and can be tested by the Worker's runner.
-const MAX_FILE_BYTES = 1_048_576
+const MAX_FILE_BYTES = 5_242_880
 
 // Raw HTML is switched off, so a tag in the Markdown is shown as text and cannot add a script, form, or frame. markdown-it's own
 // link check also refuses javascript:, vbscript:, file: and most data: addresses. The page is still served inside the Worker's
@@ -58,7 +58,7 @@ export async function convertMarkdownFile(file: File): Promise<MarkdownCheck> {
   if (!/\.(md|markdown)$/i.test(file.name)) return { ok: false, message: 'Choose a .md or .markdown file.' }
   if (file.size === 0) return { ok: false, message: 'That file is empty.' }
   // A Markdown file is smaller than its page, but a file this large cannot fit once converted, so refuse before reading it.
-  if (file.size > MAX_FILE_BYTES) return { ok: false, message: 'That file is larger than 1 MB.' }
+  if (file.size > MAX_FILE_BYTES) return { ok: false, message: 'That file is larger than 5 MB.' }
   let source: string
   try {
     source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(await file.arrayBuffer())
@@ -66,6 +66,6 @@ export async function convertMarkdownFile(file: File): Promise<MarkdownCheck> {
     return { ok: false, message: 'That file is not valid UTF-8 text.' }
   }
   const html = markdownToPage(source, file.name)
-  if (new Blob([html]).size > MAX_FILE_BYTES) return { ok: false, message: 'That page is larger than 1 MB once converted.' }
+  if (new Blob([html]).size > MAX_FILE_BYTES) return { ok: false, message: 'That page is larger than 5 MB once converted.' }
   return { ok: true, html }
 }

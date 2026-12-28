@@ -6,7 +6,7 @@ Host one HTML or Markdown file at [artifacthosting.com](https://artifacthosting.
 
 ## What it does
 
-Upload one self-contained HTML file, or one Markdown file that your browser turns into a web page before upload. Files can be up to 1 MB. Pick how long the page stays online: 1 hour, 24 hours or 7 days. You get a view link to send to someone and a delete link to take the page down earlier. When the time is up, the page is deleted.
+Upload one self-contained HTML file, a ZIP of one page with its styles, scripts and images, or one Markdown file. Your browser turns a ZIP or a Markdown file into one web page before upload. Pages can be up to 5 MB. Pick how long the page stays online: 1 hour, 24 hours, 7 days or 30 days. You get a view link to send to someone and a manage link to replace the page or take it down earlier. When the time is up, the page is deleted.
 
 - [Host an HTML file](https://artifacthosting.com/html/)
 - [Host a Markdown file](https://artifacthosting.com/markdown/)
@@ -15,7 +15,7 @@ The service was split out of compressitall.com in December 2026. Old sharing add
 
 ## Use it from Claude or another MCP client
 
-[artifacthosting-mcp](https://www.npmjs.com/package/artifacthosting-mcp) is a free MCP server that runs on your computer. Ask your assistant to share a local HTML or Markdown file, and it uploads the file and gives you the view link and the delete link. It needs Node.js 18 or later.
+[artifacthosting-mcp](https://www.npmjs.com/package/artifacthosting-mcp) is a free MCP server that runs on your computer. Ask your assistant to share a local HTML or Markdown file, and it uploads the file and gives you the view link and the manage link. It needs Node.js 18 or later.
 
 Claude Code, in your terminal:
 
@@ -43,11 +43,12 @@ Claude Desktop, in `claude_desktop_config.json`. Quit the app completely and ope
 }
 ```
 
-Then ask in plain words, for example "share ./report.html as a link for 24 hours".
+Then ask in plain words, for example "share ./report.html as a link for 24 hours" or "update that page with the new file".
 
 | Tool | What it does |
 |---|---|
-| `upload_page` | Uploads one .html, .htm, .md or .markdown file. You choose 1 hour, 24 hours or 7 days. |
+| `upload_page` | Uploads one .html, .htm, .md or .markdown file. You choose 1 hour, 24 hours, 7 days or 30 days. |
+| `update_page` | Puts a new file behind the link of a page you uploaded from this computer. The link and the expiry time stay the same. |
 | `list_pages` | Lists the pages you uploaded from this computer that have not expired. |
 | `delete_page` | Deletes one of those pages before it expires. |
 
@@ -71,7 +72,8 @@ Short guides on preparing and sharing pages, at [artifacthosting.com/blog](https
 - [Share an HTML report or proposal with a client](https://artifacthosting.com/blog/share-html-report-or-proposal-as-link/)
 - [Share a static HTML prototype with a link](https://artifacthosting.com/blog/share-a-static-html-prototype/)
 - [How to make an HTML file self-contained](https://artifacthosting.com/blog/make-an-html-file-self-contained/)
-- [How to keep an HTML file under 1 MB](https://artifacthosting.com/blog/keep-an-html-file-under-1-mb/)
+- [How to share a Claude artifact as a link](https://artifacthosting.com/blog/share-claude-artifact-as-link/)
+- [How to make an HTML file smaller](https://artifacthosting.com/blog/keep-an-html-file-under-1-mb/)
 - [How to choose how long a shared page stays online](https://artifacthosting.com/blog/choose-how-long-a-shared-page-stays-online/)
 
 ## Known limits
@@ -79,7 +81,7 @@ Short guides on preparing and sharing pages, at [artifacthosting.com/blog](https
 - Files are uploaded to our servers over HTTPS. Anyone with the view link can read the page, and there is no password. Do not upload anything private.
 - Pages are not scanned or reviewed before they go online. Every shared page carries a notice that a user uploaded it, and anyone can report it.
 - Uploaded pages run in a sandbox, separate from the rest of the site.
-- The longest a page can stay online is 7 days. There is no permanent hosting and there are no accounts.
+- The longest a page can stay online is 30 days. There is no permanent hosting and there are no accounts.
 
 ## Reporting a problem
 

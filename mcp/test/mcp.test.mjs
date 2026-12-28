@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { test, beforeEach } from 'node:test'
 import { readStore, storePath } from '../dist/store.js'
 import { PLUGIN_UA } from '../dist/client.js'
-import { deletePage, listPages, parseId, uploadPage } from '../dist/tools.js'
+import { deletePage, listPages, parseId, updatePage, uploadPage } from '../dist/tools.js'
 
 let dir
 let htmlPath
@@ -101,6 +101,33 @@ test('delete uses the stored token; link alone with no token sends nothing', asy
   const none = await deletePage('https://artifacthosting.com/p/CCCCCCCCCCCCCCCCCCCCCC/x.html')
   assert.equal(none.outcome, 'blocked')
   assert.equal(calls.filter((c) => c.init.method === 'DELETE').length, 1)
+})
+
+test('update sends the new page with the stored token and keeps the link', async () => {
+  await uploadPage(htmlPath, '24h')
+  const base = globalThis.fetch
+  let answer = () => new Response('{"updated":true,"expiresAt":"2026-12-26T00:00:00.000Z"}', { status: 200 })
+  const puts = []
+  globalThis.fetch = async (url, init = {}) => {
+    if (init.method !== 'PUT') return base(url, init)
+    puts.push({ url: String(url), init })
+    return answer()
+  }
+  const r = await updatePage('https://artifacthosting.com/p/AAAAAAAAAAAAAAAAAAAAAA/report.html', mdPath)
+  assert.equal(r.outcome, 'ok')
+  assert.match(r.text, /\/p\/AAAAAAAAAAAAAAAAAAAAAA\/report\.html/)
+  assert.match(puts[0].url, /\/api\/pages\/AAAAAAAAAAAAAAAAAAAAAA$/)
+  assert.equal(puts[0].init.headers.Authorization, 'Bearer BBBBBBBBBBBBBBBBBBBBBB')
+  assert.match(new TextDecoder().decode(puts[0].init.body), /<h1>Notes<\/h1>/)
+
+  assert.equal((await updatePage('CCCCCCCCCCCCCCCCCCCCCC', htmlPath)).outcome, 'blocked')
+  assert.equal((await updatePage('AAAAAAAAAAAAAAAAAAAAAA', join(dir, 'x.txt'))).outcome, 'failed')
+  assert.equal(puts.length, 1)
+
+  answer = () => new Response('{"error":"too_many_updates"}', { status: 409 })
+  assert.match((await updatePage('AAAAAAAAAAAAAAAAAAAAAA', htmlPath)).text, /20 times/)
+  answer = () => new Response('{"error":"not_found"}', { status: 404 })
+  assert.match((await updatePage('AAAAAAAAAAAAAAAAAAAAAA', htmlPath)).text, /expired or was deleted/)
 })
 
 test('delete removes the entry, so list_pages no longer shows the page', async () => {
