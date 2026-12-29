@@ -23,12 +23,19 @@ Claude Code, in your terminal:
 claude mcp add --scope user artifacthosting -- npx -y artifacthosting-mcp
 ```
 
-Or install the Claude Code plugin, which adds the same server and three slash commands, `/artifacthosting:upload`, `/artifacthosting:list` and `/artifacthosting:delete`. Use one of the two, not both:
+Or install the Claude Code plugin, which adds the same server and four slash commands, `/artifacthosting:upload`, `/artifacthosting:update`, `/artifacthosting:list` and `/artifacthosting:delete`. Use one of the two, not both. Run these two commands inside Claude Code, one at a time:
 
 ```
 /plugin marketplace add ImageOps/artifact-hosting
+```
+
+When it finishes:
+
+```
 /plugin install artifacthosting@artifacthosting
 ```
+
+Then close Claude Code and start it again, so it loads the commands.
 
 Claude Desktop, in `claude_desktop_config.json`. Quit the app completely and open it again after you save the file:
 
