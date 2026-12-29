@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { test, beforeEach } from 'node:test'
 import { readStore, storePath } from '../dist/store.js'
 import { PLUGIN_UA } from '../dist/client.js'
@@ -184,4 +186,23 @@ test('server.json for the MCP Registry matches package.json', async () => {
   assert.equal(server.packages[0].identifier, pkg.name)
   assert.equal(server.packages[0].version, pkg.version)
   assert.ok(server.description.length <= 100)
+})
+
+test('the Claude Code plugin starts this version of the package', async () => {
+  const read = async (...path) => JSON.parse(await readFile(join(root, ...path), 'utf8'))
+  const pkg = await read('mcp', 'package.json')
+  const plugin = await read('claude-plugin', '.claude-plugin', 'plugin.json')
+  const { mcpServers } = await read('claude-plugin', '.mcp.json')
+  assert.equal(plugin.version, pkg.version)
+  assert.deepEqual(mcpServers.artifacthosting.args, ['-y', `${pkg.name}@${pkg.version}`])
+})
+
+test('every tool carries a title and behavior hints', async () => {
+  const client = new Client({ name: 'test', version: '0' })
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'mcp', 'dist', 'index.js')] }))
+  const { tools } = await client.listTools()
+  await client.close()
+  const hints = Object.fromEntries(tools.map((t) => [t.name, [t.annotations?.readOnlyHint, t.annotations?.destructiveHint]]))
+  assert.deepEqual(hints, { upload_page: [false, false], update_page: [false, true], delete_page: [false, true], list_pages: [true, false] })
+  assert.ok(tools.every((t) => t.annotations.title))
 })

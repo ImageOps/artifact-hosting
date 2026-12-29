@@ -1,6 +1,6 @@
 {
   "name": "artifacthosting-mcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "mcpName": "io.github.ImageOps/artifacthosting-mcp",
   "description": "Local MCP server to share an HTML or Markdown file as a link on artifacthosting.com and delete it later",
   "keywords": [

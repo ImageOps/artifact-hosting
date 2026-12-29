@@ -3,7 +3,7 @@
   "name": "io.github.ImageOps/artifacthosting-mcp",
   "title": "ArtifactHosting",
   "description": "Share a local HTML or Markdown file as a link that expires, then list or delete it. No account.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "websiteUrl": "https://artifacthosting.com/mcp/",
   "repository": {
     "url": "https://github.com/ImageOps/artifact-hosting",
@@ -23,7 +23,7 @@
     {
       "registryType": "npm",
       "identifier": "artifacthosting-mcp",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "transport": {
         "type": "stdio"
       }

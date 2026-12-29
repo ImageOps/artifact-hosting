@@ -22,6 +22,7 @@ server.tool(
     expiry: z.enum(['1h', '24h', '7d', '30d']).describe('How long the page stays online: 1h, 24h, 7d or 30d'),
     name: z.string().optional().describe('Optional link name, letters, numbers and hyphens'),
   },
+  { title: 'Upload a page', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   async ({ path, expiry, name }) => {
     const result = await uploadPage(path, expiry, name)
     await sendEvent('upload_page', result.outcome)
@@ -36,6 +37,7 @@ server.tool(
     link: z.string().describe('View link, manage link or page id of the page to replace'),
     path: z.string().describe('Absolute path to the new .html, .htm, .md or .markdown file'),
   },
+  { title: 'Replace a page', readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   async ({ link, path }) => {
     const result = await updatePage(link, path)
     await sendEvent('update_page', result.outcome)
@@ -47,6 +49,7 @@ server.tool(
   'delete_page',
   'Delete a page that was uploaded from this machine, before it expires. Takes the view link, manage link or page id. Uses the delete token kept locally at ~/.artifacthosting/pages.json. Cannot delete from a link alone on another machine.',
   { link: z.string().describe('View link, manage link or page id') },
+  { title: 'Delete a page', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
   async ({ link }) => {
     const result = await deletePage(link)
     await sendEvent('delete_page', result.outcome)
@@ -58,6 +61,7 @@ server.tool(
   'list_pages',
   'List pages uploaded from this machine that are still online, with their links, expiry times and manage links. Reads the local store only; makes no network request for the list.',
   {},
+  { title: 'List your pages', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   async () => {
     const result = await listPages()
     await sendEvent('list_pages', result.outcome)
