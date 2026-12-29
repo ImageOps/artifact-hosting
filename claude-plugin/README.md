@@ -4,16 +4,24 @@ Share a local HTML or Markdown file as a public link that expires. Claude upload
 
 ## Install
 
-In Claude Code:
+Run these two commands inside Claude Code, one at a time:
 
 ```
 /plugin marketplace add ImageOps/artifact-hosting
+```
+
+When it finishes:
+
+```
 /plugin install artifacthosting@artifacthosting
 ```
+
+Then close Claude Code and start it again, so it loads the commands.
 
 ## Commands
 
 - `/artifacthosting:upload ./report.html` asks how long the page should stay online, then uploads it. Add `24h` after the path to skip the question.
+- `/artifacthosting:update ./report.html <link>` puts a new file behind the same link. Leave out the link to choose from your pages.
 - `/artifacthosting:list` shows the pages you uploaded from this computer that are still online.
 - `/artifacthosting:delete <link>` deletes a page before it expires.
 
@@ -45,6 +53,7 @@ One HTML or Markdown file at a time, up to 5 MB. A page can be replaced 20 times
 
 ## If something goes wrong
 
+- **The slash commands don't show up.** Close Claude Code and start it again. A session that was open during the install does not have them.
 - **The tools don't appear.** Run `node --version` and check that it says 18 or later. Then restart Claude.
 - **Claude says there is no token for the page.** The page was uploaded from another computer or from the website. Open the manage link you saved to replace or delete it.
 - **The file is refused.** Check that it ends in `.html`, `.htm`, `.md` or `.markdown` and is not larger than 5 MB.

@@ -197,11 +197,34 @@ test('the Claude Code plugin starts this version of the package', async () => {
   assert.deepEqual(mcpServers.artifacthosting.args, ['-y', `${pkg.name}@${pkg.version}`])
 })
 
-test('every tool carries a title and behavior hints', async () => {
+async function serverTools() {
   const client = new Client({ name: 'test', version: '0' })
   await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'mcp', 'dist', 'index.js')] }))
   const { tools } = await client.listTools()
   await client.close()
+  return tools
+}
+
+// Tools a user would never start directly. Give the reason next to each name.
+const NO_COMMAND = []
+
+test('every tool has a slash command that shows each parameter', async () => {
+  for (const tool of await serverTools()) {
+    if (NO_COMMAND.includes(tool.name)) continue
+    const command = tool.name.split('_')[0]
+    const file = join(root, 'claude-plugin', 'skills', command, 'SKILL.md')
+    assert.ok(existsSync(file), `${tool.name} needs claude-plugin/skills/${command}/SKILL.md`)
+    const skill = await readFile(file, 'utf8')
+    assert.ok(skill.includes(`\`${tool.name}\``), `/artifacthosting:${command} does not call ${tool.name}`)
+    const hint = skill.match(/^argument-hint: (.+)$/m)?.[1] ?? ''
+    const shown = hint.match(/<[^>]+>|\[[^\]]+\]/g) ?? []
+    const params = Object.keys(tool.inputSchema.properties ?? {})
+    assert.equal(shown.length, params.length, `/artifacthosting:${command} shows "${hint}" but ${tool.name} takes: ${params.join(', ') || 'nothing'}`)
+  }
+})
+
+test('every tool carries a title and behavior hints', async () => {
+  const tools = await serverTools()
   const hints = Object.fromEntries(tools.map((t) => [t.name, [t.annotations?.readOnlyHint, t.annotations?.destructiveHint]]))
   assert.deepEqual(hints, { upload_page: [false, false], update_page: [false, true], delete_page: [false, true], list_pages: [true, false] })
   assert.ok(tools.every((t) => t.annotations.title))

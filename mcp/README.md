@@ -4,20 +4,26 @@ Local MCP server for [artifacthosting.com](https://artifacthosting.com). Share a
 
 ## Install
 
-Claude Code, with slash commands. Add the plugin marketplace, then install the plugin:
+Claude Code, with slash commands. Run these two commands inside Claude Code, one at a time:
 
 ```
 /plugin marketplace add ImageOps/artifact-hosting
+```
+
+When it finishes:
+
+```
 /plugin install artifacthosting@artifacthosting
 ```
 
-This adds three commands. Type `/artifacthosting:` to see them.
+Then close Claude Code and start it again. This adds four commands. Type `/artifacthosting:` to see them.
 
 - `/artifacthosting:upload ./report.html` shows a choice of 1 hour, 24 hours, 7 days or 30 days, then uploads. Put the choice after the path to skip the question: `/artifacthosting:upload ./report.html 24h`. A third word sets the link name.
+- `/artifacthosting:update ./report.html <link or page id>` puts a new file behind the same link. Without a link, it lists your pages and asks which one.
 - `/artifacthosting:list` lists the pages you uploaded from this machine that are still online.
 - `/artifacthosting:delete <link or page id>` deletes one before it expires. With nothing after it, it lists your pages and asks which one.
 
-Claude Code without the plugin, plain words only (for example "share ./report.html"):
+Claude Code without the plugin, in your terminal. This adds no slash commands, so ask in plain words (for example "share ./report.html"):
 
 ```
 claude mcp add --scope user artifacthosting -- npx -y artifacthosting-mcp

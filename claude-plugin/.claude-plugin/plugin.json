@@ -1,7 +1,7 @@
 {
   "name": "artifacthosting",
-  "description": "Upload a local HTML or Markdown file to artifacthosting.com and get a link that expires after 1 hour, 24 hours, 7 days or 30 days. Delete a page or list your pages from the same session.",
-  "version": "1.2.1",
+  "description": "Upload a local HTML or Markdown file to artifacthosting.com and get a link that expires after 1 hour, 24 hours, 7 days or 30 days. Replace or delete a page, or list your pages from the same session.",
+  "version": "1.2.2",
   "author": {
     "name": "ArtifactHosting",
     "url": "https://artifacthosting.com"
