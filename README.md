@@ -2,20 +2,21 @@
 
 [![ArtifactHosting MCP on mcprush](https://mcprush.com/badge/artifacthosting-mcp/score.svg)](https://mcprush.com/to/artifacthosting-mcp?ref=badge)
 
-Host one HTML or Markdown file at [artifacthosting.com](https://artifacthosting.com) and get a link that expires. No account needed.
+Host one HTML, Markdown or PDF file at [artifacthosting.com](https://artifacthosting.com) and get a link that expires. No account needed.
 
 ## What it does
 
-Upload one self-contained HTML file, a ZIP of one page with its styles, scripts and images, or one Markdown file. Your browser turns a ZIP or a Markdown file into one web page before upload. Pages can be up to 5 MB. Pick how long the page stays online: 1 hour, 24 hours, 7 days or 30 days. You get a view link to send to someone and a manage link to replace the page or take it down earlier. When the time is up, the page is deleted.
+Upload one self-contained HTML file, a ZIP of one page with its styles, scripts and images, one Markdown file, or one PDF. Your browser turns a ZIP or a Markdown file into one web page before upload. A PDF is stored as it is and opens in the reader's own PDF viewer. Files can be up to 5 MB. Pick how long the page stays online: 1 hour, 24 hours, 7 days or 30 days. You get a view link to send to someone and a manage link to replace the page or take it down earlier. The new file can be of another type, and the link stays the same. When the time is up, the page is deleted.
 
 - [Host an HTML file](https://artifacthosting.com/html/)
 - [Host a Markdown file](https://artifacthosting.com/markdown/)
+- [Turn a PDF into a link](https://artifacthosting.com/pdf/)
 
 The service was split out of compressitall.com in December 2026. Old sharing addresses there redirect to this site.
 
 ## Use it from Claude or another MCP client
 
-[artifacthosting-mcp](https://www.npmjs.com/package/artifacthosting-mcp) is a free MCP server that runs on your computer. Ask your assistant to share a local HTML or Markdown file, and it uploads the file and gives you the view link and the manage link. It needs Node.js 18 or later.
+[artifacthosting-mcp](https://www.npmjs.com/package/artifacthosting-mcp) is a free MCP server that runs on your computer. Ask your assistant to share a local HTML, Markdown or PDF file, and it uploads the file and gives you the view link and the manage link. It needs Node.js 18 or later.
 
 Claude Code, in your terminal:
 
@@ -54,8 +55,8 @@ Then ask in plain words, for example "share ./report.html as a link for 24 hours
 
 | Tool | What it does |
 |---|---|
-| `upload_page` | Uploads one .html, .htm, .md or .markdown file. You choose 1 hour, 24 hours, 7 days or 30 days. |
-| `update_page` | Puts a new file behind the link of a page you uploaded from this computer. The link and the expiry time stay the same. |
+| `upload_page` | Uploads one .html, .htm, .md, .markdown or .pdf file. You choose 1 hour, 24 hours, 7 days or 30 days. |
+| `update_page` | Puts a new file, of the same or another type, behind the link of a page you uploaded from this computer. The link and the expiry time stay the same. |
 | `list_pages` | Lists the pages you uploaded from this computer that have not expired. |
 | `delete_page` | Deletes one of those pages before it expires. |
 
@@ -71,10 +72,15 @@ The [Glama listing](https://glama.ai/mcp/servers/ImageOps/artifact-hosting) show
 
 ## Guides
 
-Short guides on preparing and sharing pages, at [artifacthosting.com/blog](https://artifacthosting.com/blog/):
+Short guides on preparing and sharing files, at [artifacthosting.com/blog](https://artifacthosting.com/blog/):
 
 - [How to share an HTML file as a link](https://artifacthosting.com/blog/share-html-file-as-link/)
+- [How to make a PDF a link](https://artifacthosting.com/blog/share-pdf-as-link/)
+- [How to share a PDF on WhatsApp, Facebook or Instagram](https://artifacthosting.com/blog/share-pdf-on-whatsapp-facebook-instagram/)
+- [How to send an HTML file by email or WhatsApp](https://artifacthosting.com/blog/send-html-file-by-email-or-whatsapp/)
+- [How to share a ZIP of an HTML page as a link](https://artifacthosting.com/blog/share-a-zip-of-an-html-page-as-a-link/)
 - [How to share a Markdown file as a web page](https://artifacthosting.com/blog/share-markdown-file-as-web-page/)
+- [How to open an .md file](https://artifacthosting.com/blog/open-md-file/)
 - [Share AI-generated HTML as a link](https://artifacthosting.com/blog/share-ai-generated-html-as-link/)
 - [Share an HTML report or proposal with a client](https://artifacthosting.com/blog/share-html-report-or-proposal-as-link/)
 - [Share a static HTML prototype with a link](https://artifacthosting.com/blog/share-a-static-html-prototype/)
@@ -87,7 +93,7 @@ Short guides on preparing and sharing pages, at [artifacthosting.com/blog](https
 
 - Files are uploaded to our servers over HTTPS. Anyone with the view link can read the page, and there is no password. Do not upload anything private.
 - Pages are not scanned or reviewed before they go online. Every shared page carries a notice that a user uploaded it, and anyone can report it.
-- Uploaded pages run in a sandbox, separate from the rest of the site.
+- Uploaded HTML and Markdown pages run in a sandbox, separate from the rest of the site. A PDF opens in the browser's own viewer and never runs as a web page.
 - The longest a page can stay online is 30 days. There is no permanent hosting and there are no accounts.
 
 ## Reporting a problem
