@@ -70,6 +70,23 @@ More about it: [the MCP page](https://artifacthosting.com/mcp/), [sharing a file
 
 The [Glama listing](https://glama.ai/mcp/servers/ImageOps/artifact-hosting) shows the server's tools and its quality score, so you can look at it before you install.
 
+## Use cases
+
+[artifacthosting.com/use-cases](https://artifacthosting.com/use-cases/) lists what people share and which file to use:
+
+- [Share a page between ChatGPT and Claude users](https://artifacthosting.com/use-cases/share-between-chatgpt-and-claude/)
+- [Create a link for your resume](https://artifacthosting.com/use-cases/share-resume-as-link/)
+- [Share a PowerPoint presentation as a link](https://artifacthosting.com/use-cases/share-presentation-as-link/)
+- [Share a PDF portfolio as a link](https://artifacthosting.com/use-cases/share-portfolio-as-link/)
+- [Send an HTML invitation as a link](https://artifacthosting.com/use-cases/share-event-invitation-as-link/)
+- [Share a Jupyter notebook as HTML](https://artifacthosting.com/use-cases/share-jupyter-notebook-as-link/)
+- [Share an interactive Plotly chart as a link](https://artifacthosting.com/use-cases/share-plotly-chart-as-link/)
+- [Share a birthday website as a link](https://artifacthosting.com/use-cases/share-birthday-website-as-link/)
+- [Share a Valentine website as a link](https://artifacthosting.com/use-cases/share-valentine-website-as-link/)
+- [Share a Word document as a link](https://artifacthosting.com/use-cases/share-word-document-as-link/)
+- [Share an Excel sheet as a link](https://artifacthosting.com/use-cases/share-excel-sheet-as-link/)
+- [Share an HTML game as a link](https://artifacthosting.com/use-cases/share-html-game-as-link/)
+
 ## Guides
 
 Short guides on preparing and sharing files, at [artifacthosting.com/blog](https://artifacthosting.com/blog/):
