@@ -73,6 +73,36 @@ test('upload markdown converts with the site converter before upload', async () 
   assert.match(body, /<strong>world<\/strong>/)
 })
 
+test('a PDF is sent unchanged as a PDF, with a link name that has no ending', async () => {
+  const pdfPath = join(dir, 'Q4 Report.pdf')
+  const bytes = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.from([0xff, 0xfe, 0x00])])
+  await writeFile(pdfPath, bytes)
+  assert.equal((await uploadPage(pdfPath, '7d')).outcome, 'ok')
+  const post = calls.find((c) => c.init.method === 'POST')
+  assert.equal(post.init.headers['Content-Type'], 'application/pdf')
+  assert.equal(new URL(post.url).searchParams.get('name'), 'q4-report')
+  assert.deepEqual(Buffer.from(post.init.body), bytes)
+
+  const base = globalThis.fetch
+  let put
+  globalThis.fetch = async (url, init = {}) => {
+    if (init.method !== 'PUT') return base(url, init)
+    put = init
+    return new Response('{"updated":true,"expiresAt":"2026-12-26T00:00:00.000Z"}', { status: 200 })
+  }
+  assert.equal((await updatePage('AAAAAAAAAAAAAAAAAAAAAA', htmlPath)).outcome, 'ok')
+  assert.equal(put.headers['Content-Type'], 'text/html')
+  assert.equal((await updatePage('AAAAAAAAAAAAAAAAAAAAAA', pdfPath)).outcome, 'ok')
+  assert.equal(put.headers['Content-Type'], 'application/pdf')
+})
+
+test('a file named .pdf that is not a PDF is refused before any request', async () => {
+  const fake = join(dir, 'fake.pdf')
+  await writeFile(fake, '<script>1</script>')
+  assert.match((await uploadPage(fake, '1h')).text, /not a PDF/)
+  assert.equal(calls.length, 0)
+})
+
 test('expiry is required and only the three values pass', async () => {
   const r = await uploadPage(htmlPath, '2h')
   assert.equal(r.outcome, 'failed')

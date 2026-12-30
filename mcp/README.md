@@ -1,6 +1,6 @@
 # artifacthosting-mcp
 
-Local MCP server for [artifacthosting.com](https://artifacthosting.com). Share an HTML or Markdown file from disk as a public link that expires, list what you shared from this machine, and delete it before it expires.
+Local MCP server for [artifacthosting.com](https://artifacthosting.com). Share an HTML, Markdown or PDF file from disk as a public link that expires, list what you shared from this machine, and delete it before it expires.
 
 ## Install
 
@@ -44,7 +44,7 @@ Claude Desktop, in `claude_desktop_config.json`:
 
 ## Tools
 
-- `upload_page(path, expiry, name?)` uploads one local `.html`, `.htm`, `.md` or `.markdown` file. `expiry` is `1h`, `24h`, `7d` or `30d` and is required. Markdown converts to one HTML page with the same converter the site uses. Returns the view link, expiry time and a manage link. Ask the assistant to share a file; it asks how long the page should stay online, then calls this.
+- `upload_page(path, expiry, name?)` uploads one local `.html`, `.htm`, `.md`, `.markdown` or `.pdf` file. `expiry` is `1h`, `24h`, `7d` or `30d` and is required. Markdown converts to one HTML page with the same converter the site uses. A PDF is uploaded as it is. Returns the view link, expiry time and a manage link. Ask the assistant to share a file; it asks how long the page should stay online, then calls this.
 - `update_page(link, path)` replaces the content of a page uploaded from this machine. The link and the expiry time stay the same. A page can be replaced 20 times.
 - `delete_page(link)` deletes a page uploaded from this machine. Takes a view link, manage link or page id. Uses the delete token saved locally. A link alone on another machine cannot delete a page.
 - `list_pages()` lists pages uploaded from this machine that are still online, with links and manage links. Reads the local store only.

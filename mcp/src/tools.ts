@@ -2,7 +2,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { basename, extname, isAbsolute } from 'node:path'
 import { markdownToPage } from './shared/share-markdown.js'
 import { toLinkName } from './shared/share-name.js'
-import { ClientError, deleteRemote, errorText, updateRemote, uploadHtml } from './client.js'
+import { ClientError, deleteRemote, errorText, updateRemote, uploadFile, type PageFile } from './client.js'
 import { addPage, prune, readStore, removePage, type StoredPage } from './store.js'
 
 export const MAX_FILE_BYTES = 5_242_880
@@ -34,13 +34,14 @@ export function parseId(input: string): string | null {
   return null
 }
 
-// Reads a local file and returns the HTML page to send, or the reason it cannot be sent.
-async function readPage(path: string): Promise<Uint8Array | ToolResult> {
+// Reads a local file and returns the page or PDF to send, or the reason it cannot be sent.
+async function readPage(path: string): Promise<PageFile | ToolResult> {
   if (!isAbsolute(path)) return { text: 'path must be an absolute path to a local file', outcome: 'failed' }
   const ext = extname(path).toLowerCase()
   const isHtml = ext === '.html' || ext === '.htm'
   const isMd = ext === '.md' || ext === '.markdown'
-  if (!isHtml && !isMd) return { text: 'Choose an .html, .htm, .md or .markdown file.', outcome: 'failed' }
+  const isPdf = ext === '.pdf'
+  if (!isHtml && !isMd && !isPdf) return { text: 'Choose an .html, .htm, .md, .markdown or .pdf file.', outcome: 'failed' }
 
   let bytes: Uint8Array
   try {
@@ -51,6 +52,11 @@ async function readPage(path: string): Promise<Uint8Array | ToolResult> {
     bytes = new Uint8Array(await readFile(path))
   } catch {
     return { text: `Could not read ${path}.`, outcome: 'failed' }
+  }
+
+  if (isPdf) {
+    if (new TextDecoder().decode(bytes.subarray(0, 5)) !== '%PDF-') return { text: 'That file is not a PDF.', outcome: 'failed' }
+    return { bytes, type: 'application/pdf' }
   }
 
   let html: Uint8Array
@@ -72,17 +78,17 @@ async function readPage(path: string): Promise<Uint8Array | ToolResult> {
     }
     html = bytes
   }
-  return html
+  return { bytes: html, type: 'text/html' }
 }
 
 export async function uploadPage(path: string, expiry: Expiry, name?: string): Promise<ToolResult> {
   if (!EXPIRIES.includes(expiry)) return { text: 'expiry must be 1h, 24h, 7d or 30d', outcome: 'failed' }
-  const html = await readPage(path)
-  if (!(html instanceof Uint8Array)) return html
+  const file = await readPage(path)
+  if ('outcome' in file) return file
 
-  const linkName = toLinkName(name ?? basename(path))
+  const linkName = toLinkName(name ?? basename(path), file.type === 'application/pdf' ? '' : '.html')
   try {
-    const result = await uploadHtml(html, expiry, linkName)
+    const result = await uploadFile(file, expiry, linkName)
     const deleteLink = `${new URL(result.viewUrl).origin}/manage/#${result.id}.${result.deleteToken}`
     try {
       await addPage({ id: result.id, link: result.viewUrl, name: result.name, token: result.deleteToken, expiresAt: result.expiresAt })
@@ -110,10 +116,10 @@ export async function updatePage(linkOrId: string, path: string): Promise<ToolRe
   if (!entry) {
     return { text: 'No token for this page on this machine. Replacing it needs the saved manage link, or the machine that uploaded it.', outcome: 'blocked' }
   }
-  const html = await readPage(path)
-  if (!(html instanceof Uint8Array)) return html
+  const file = await readPage(path)
+  if ('outcome' in file) return file
   try {
-    const result = await updateRemote(id, entry.token, html)
+    const result = await updateRemote(id, entry.token, file)
     if (result === 'gone') return { text: 'That page has expired or was deleted. Upload the file as a new page.', outcome: 'failed' }
     return { text: `Page replaced. The link is the same: ${entry.link}\nExpires: ${result.expiresAt}`, outcome: 'ok' }
   } catch (err) {

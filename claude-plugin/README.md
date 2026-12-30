@@ -1,6 +1,6 @@
 # ArtifactHosting plugin for Claude
 
-Share a local HTML or Markdown file as a public link that expires. Claude uploads the file to [artifacthosting.com](https://artifacthosting.com) and gives you the link. You pick how long the page stays online: 1 hour, 24 hours, 7 days or 30 days. You don't need an account.
+Share a local HTML, Markdown or PDF file as a public link that expires. Claude uploads the file to [artifacthosting.com](https://artifacthosting.com) and gives you the link. You pick how long the page stays online: 1 hour, 24 hours, 7 days or 30 days. You don't need an account.
 
 ## Install
 
@@ -49,14 +49,14 @@ The [privacy page](https://artifacthosting.com/privacy/) has the details.
 
 ## Limits
 
-One HTML or Markdown file at a time, up to 5 MB. A page can be replaced 20 times. Styles, scripts and images have to be inside the HTML file.
+One HTML, Markdown or PDF file at a time, up to 5 MB. A page can be replaced 20 times. Styles, scripts and images have to be inside the HTML file.
 
 ## If something goes wrong
 
 - **The slash commands don't show up.** Close Claude Code and start it again. A session that was open during the install does not have them.
 - **The tools don't appear.** Run `node --version` and check that it says 18 or later. Then restart Claude.
 - **Claude says there is no token for the page.** The page was uploaded from another computer or from the website. Open the manage link you saved to replace or delete it.
-- **The file is refused.** Check that it ends in `.html`, `.htm`, `.md` or `.markdown` and is not larger than 5 MB.
+- **The file is refused.** Check that it ends in `.html`, `.htm`, `.md`, `.markdown` or `.pdf` and is not larger than 5 MB.
 
 ## Support
 

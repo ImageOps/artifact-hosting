@@ -3,11 +3,12 @@
 
 const MAX_NAME_LENGTH = 40
 
-export function toLinkName(input: string): string {
+// `ending` is '.html' for a page, '' for a PDF link and '.pdf' for the name a downloaded PDF is saved under.
+export function toLinkName(input: string, ending: '.html' | '.pdf' | '' = '.html'): string {
   const cleaned = input
-    // Only a trailing .html, .htm, .md or .markdown counts as an extension. Other dots are ordinary characters,
+    // Only a trailing .html, .htm, .md, .markdown or .pdf counts as an extension. Other dots are ordinary characters,
     // otherwise a typed name like "v1.2-notes" would lose ".2-notes".
-    .replace(/\.(html?|md|markdown)$/i, '')
+    .replace(/\.(html?|md|markdown|pdf)$/i, '')
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
@@ -16,5 +17,5 @@ export function toLinkName(input: string): string {
     .slice(0, MAX_NAME_LENGTH)
     // The cut can land just after a separator.
     .replace(/-+$/, '')
-  return (cleaned || 'page') + '.html'
+  return (cleaned || 'page') + ending
 }

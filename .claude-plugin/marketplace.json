@@ -1,6 +1,6 @@
 {
   "name": "artifacthosting",
-  "description": "Claude Code plugin for artifacthosting.com: upload a local HTML or Markdown file and get an expiring link.",
+  "description": "Claude Code plugin for artifacthosting.com: upload a local HTML, Markdown or PDF file and get an expiring link.",
   "owner": {
     "name": "ArtifactHosting",
     "url": "https://artifacthosting.com"
@@ -9,7 +9,7 @@
     {
       "name": "artifacthosting",
       "source": "./claude-plugin",
-      "description": "Upload a local HTML or Markdown file to artifacthosting.com from Claude Code and get a link that expires. Adds /artifacthosting:upload, /artifacthosting:update, /artifacthosting:delete and /artifacthosting:list."
+      "description": "Upload a local HTML, Markdown or PDF file to artifacthosting.com from Claude Code and get a link that expires. Adds /artifacthosting:upload, /artifacthosting:update, /artifacthosting:delete and /artifacthosting:list."
     }
   ]
 }

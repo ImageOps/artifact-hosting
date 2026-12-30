@@ -1,6 +1,6 @@
 ---
 name: upload
-description: Upload a local HTML or Markdown file to artifacthosting.com and get a link that expires.
+description: Upload a local HTML, Markdown or PDF file to artifacthosting.com and get a link that expires.
 argument-hint: <path> [1h|24h|7d|30d] [link-name]
 disable-model-invocation: true
 ---

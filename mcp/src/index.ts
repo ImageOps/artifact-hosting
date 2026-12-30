@@ -16,9 +16,9 @@ function reply(result: ToolResult) {
 
 server.tool(
   'upload_page',
-  'Upload one local HTML or Markdown file to artifacthosting.com and return a public link that expires. Ask the user how long the page should stay online (1 hour, 24 hours, 7 days or 30 days) before calling; do not guess. The link is public to anyone who has it. A manage link is returned and should be saved by the user.',
+  'Upload one local HTML, Markdown or PDF file to artifacthosting.com and return a public link that expires. Ask the user how long the page should stay online (1 hour, 24 hours, 7 days or 30 days) before calling; do not guess. The link is public to anyone who has it. A manage link is returned and should be saved by the user.',
   {
-    path: z.string().describe('Absolute path to a local .html, .htm, .md or .markdown file'),
+    path: z.string().describe('Absolute path to a local .html, .htm, .md, .markdown or .pdf file'),
     expiry: z.enum(['1h', '24h', '7d', '30d']).describe('How long the page stays online: 1h, 24h, 7d or 30d'),
     name: z.string().optional().describe('Optional link name, letters, numbers and hyphens'),
   },
@@ -35,7 +35,7 @@ server.tool(
   'Replace the content of a page that was uploaded from this machine. The link and the expiry time stay the same, and the old version is not kept. Use this when the user wants to change a page they already shared. Uses the token kept locally at ~/.artifacthosting/pages.json. A page can be replaced 20 times.',
   {
     link: z.string().describe('View link, manage link or page id of the page to replace'),
-    path: z.string().describe('Absolute path to the new .html, .htm, .md or .markdown file'),
+    path: z.string().describe('Absolute path to the new .html, .htm, .md, .markdown or .pdf file. It can be of another type than the old one'),
   },
   { title: 'Replace a page', readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   async ({ link, path }) => {

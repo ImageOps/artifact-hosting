@@ -51,14 +51,19 @@ export function errorText(err: ClientError): string {
   return TARGET[err.kind]
 }
 
-export async function uploadHtml(html: Uint8Array, expiry: '1h' | '24h' | '7d' | '30d', name: string): Promise<UploadResult> {
+export interface PageFile {
+  bytes: Uint8Array
+  type: 'text/html' | 'application/pdf'
+}
+
+export async function uploadFile(file: PageFile, expiry: '1h' | '24h' | '7d' | '30d', name: string): Promise<UploadResult> {
   const query = new URLSearchParams({ expiry, name })
   let res: Response
   try {
     res = await fetch(`${API_BASE}/api/pages?${query.toString()}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/html', 'User-Agent': PLUGIN_UA },
-      body: html,
+      headers: { 'Content-Type': file.type, 'User-Agent': PLUGIN_UA },
+      body: file.bytes,
     })
   } catch {
     throw new ClientError('network')
@@ -74,13 +79,13 @@ export async function uploadHtml(html: Uint8Array, expiry: '1h' | '24h' | '7d' |
 }
 
 // Puts new content behind the same link. Returns the expiry time, which does not change, or 'gone'.
-export async function updateRemote(id: string, token: string, html: Uint8Array): Promise<{ expiresAt: string } | 'gone'> {
+export async function updateRemote(id: string, token: string, file: PageFile): Promise<{ expiresAt: string } | 'gone'> {
   let res: Response
   try {
     res = await fetch(`${API_BASE}/api/pages/${id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'text/html', Authorization: `Bearer ${token}`, 'User-Agent': PLUGIN_UA },
-      body: html,
+      headers: { 'Content-Type': file.type, Authorization: `Bearer ${token}`, 'User-Agent': PLUGIN_UA },
+      body: file.bytes,
     })
   } catch {
     throw new ClientError('network')

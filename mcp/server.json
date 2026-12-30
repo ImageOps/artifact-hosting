@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ImageOps/artifacthosting-mcp",
   "title": "ArtifactHosting",
-  "description": "Share a local HTML or Markdown file as a link that expires. Replace, list or delete it. No account.",
-  "version": "1.2.2",
+  "description": "Share a local HTML, Markdown or PDF file as an expiring link. Replace, list or delete it.",
+  "version": "1.3.0",
   "websiteUrl": "https://artifacthosting.com/mcp/",
   "repository": {
     "url": "https://github.com/ImageOps/artifact-hosting",
@@ -23,7 +23,7 @@
     {
       "registryType": "npm",
       "identifier": "artifacthosting-mcp",
-      "version": "1.2.2",
+      "version": "1.3.0",
       "transport": {
         "type": "stdio"
       }
