@@ -8,6 +8,8 @@ Host one HTML, Markdown or PDF file at [artifacthosting.com](https://artifacthos
 
 Upload one self-contained HTML file, a ZIP of one page with its styles, scripts and images, one Markdown file, or one PDF. Your browser turns a ZIP or a Markdown file into one web page before upload. A PDF is stored as it is and opens in the reader's own PDF viewer. Files can be up to 5 MB. Pick how long the page stays online: 1 hour, 24 hours, 7 days or 30 days. You get a view link to send to someone and a manage link to replace the page or take it down earlier. The new file can be of another type, and the link stays the same. When the time is up, the page is deleted.
 
+An AI tool that opens a view link gets the text of an HTML or Markdown page and the address of its source, so someone can paste your link into their own chat and ask about it. For a PDF it gets the address of the file.
+
 - [Host an HTML file](https://artifacthosting.com/html/)
 - [Host a Markdown file](https://artifacthosting.com/markdown/)
 - [Turn a PDF into a link](https://artifacthosting.com/pdf/)
