@@ -20,6 +20,10 @@ The service was split out of compressitall.com in December 2026. Old sharing add
 
 [artifacthosting-mcp](https://www.npmjs.com/package/artifacthosting-mcp) is a free MCP server that runs on your computer. Ask your assistant to share a local HTML, Markdown or PDF file, and it uploads the file and gives you the view link and the manage link. It needs Node.js 18 or later.
 
+[![Claude Code makes a report, /artifacthosting:upload asks how long it should stay online, and the link opens on a phone](https://artifacthosting.com/videos/claude-upload-demo.gif)](https://artifacthosting.com/mcp/)
+
+The demo uses the slash command from the plugin below. The Claude Code screen is redrawn and waiting time is cut.
+
 Claude Code, in your terminal:
 
 ```
